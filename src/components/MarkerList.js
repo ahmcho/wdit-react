@@ -1,72 +1,48 @@
 import React from 'react';
-import { Marker, MarkerClusterer } from '@react-google-maps/api';
+import { Marker, Popup } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
+import L from 'leaflet';
+import { Link as RouterLink } from 'react-router-dom';
 
-const MarkerList = ({markers, onSelect}) => {
+import Typography from '@material-ui/core/Typography';
+import Link from '@material-ui/core/Link';
+
+import RatingBar from './RatingBar';
+
+const luggageIcon = L.icon({
+  iconUrl: '/luggage.png',
+  iconSize: [30, 30],
+  iconAnchor: [15, 15]
+});
+
+const MarkerList = ({markers}) => {
   const trips = Object.values(markers);
-  
-  let styles = [
-    {
-      anchorText: [19,23],
-      anchorIcon: [22,22],
-      backgroundPosition: "0 -5",
-      url: './m1.png'
-    },
-    {
-      anchorText: [19,26],
-      anchorIcon: [22,22],
-      backgroundPosition: "0 -5",
-      url: './m2.png'
-    },
-    {
-      anchorText: [19,23],
-      anchorIcon: [22,22],
-      backgroundPosition: "0 -5",
-      url: './m3.png'
-    },
-    {
-      anchorText: [19,23],
-      anchorIcon: [22,22],
-      backgroundPosition: "0 -5",
-      url: './m4.png'
-    },
-    {
-      anchorText: [19,23],
-      anchorIcon: [22,22],
-      backgroundPosition: "0 -5",
-      url: './m5.png'
-    }
-  ];
-  
-  const options = {
-    imagePath: "/m",
-    styles: styles
-    
-  };
-  return(
-    <MarkerClusterer options={options}>
-        {(clusterer) =>(
-          trips.map(trip => {
-            const position = {
-              lng: trip.geometry.coordinates[0],
-              lat: trip.geometry.coordinates[1]
-            }
-            return <Marker 
-                    key={trip._id}
-                    position={position}
-                    onClick={() => onSelect(trip)}
-                    clusterer={clusterer}
-                    icon={{
-                      url: '/luggage.png',
-                      scaledSize: new window.google.maps.Size(30,30),
-                      origin: new window.google.maps.Point(0,0),
-                      anchor: new window.google.maps.Point(15,15)
-                    }}
-                  />
-          })
-      )}
-    </MarkerClusterer>
-)
 
+  return(
+    <MarkerClusterGroup>
+      {trips.map(trip => (
+        <Marker
+          key={trip._id}
+          position={[trip.geometry.coordinates[1], trip.geometry.coordinates[0]]}
+          icon={luggageIcon}
+        >
+          <Popup>
+            <Typography variant="subtitle1">
+              <Link
+                underline="none"
+                component={RouterLink}
+                to={`/trips/${trip._id}`}>
+                {trip.description}
+              </Link>
+            </Typography>
+            <Typography variant="subtitle2" gutterBottom>
+              <RatingBar data={trip.rating} />
+            </Typography>
+          </Popup>
+        </Marker>
+      ))}
+    </MarkerClusterGroup>
+  )
 }
 
 export default MarkerList;

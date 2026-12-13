@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const instance = axios.create({
-    baseURL: 'https://wdit-api-ac.herokuapp.com/'
+    baseURL: 'https://travel-api.481314.xyz/'
 });
 
 instance.interceptors.request.use(
