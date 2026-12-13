@@ -28,7 +28,7 @@
     "web-vitals": "^0.2.4",
     "leaflet": "1.9.4",
     "react-leaflet": "3.2.5",
-    "react-leaflet-cluster": "2.1.0"
+    "leaflet.markercluster": "1.5.3"
   },
   "scripts": {
     "start": "node server.js",

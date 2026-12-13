@@ -1,13 +1,7 @@
-import React from 'react';
-import { Marker, Popup } from 'react-leaflet';
-import MarkerClusterGroup from 'react-leaflet-cluster';
+import { useEffect } from 'react';
+import { useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { Link as RouterLink } from 'react-router-dom';
-
-import Typography from '@material-ui/core/Typography';
-import Link from '@material-ui/core/Link';
-
-import RatingBar from './RatingBar';
+import 'leaflet.markercluster';
 
 const luggageIcon = L.icon({
   iconUrl: '/luggage.png',
@@ -15,34 +9,37 @@ const luggageIcon = L.icon({
   iconAnchor: [15, 15]
 });
 
-const MarkerList = ({markers}) => {
-  const trips = Object.values(markers);
+const escapeHtml = (text = '') => String(text)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
 
-  return(
-    <MarkerClusterGroup>
-      {trips.map(trip => (
-        <Marker
-          key={trip._id}
-          position={[trip.geometry.coordinates[1], trip.geometry.coordinates[0]]}
-          icon={luggageIcon}
-        >
-          <Popup>
-            <Typography variant="subtitle1">
-              <Link
-                underline="none"
-                component={RouterLink}
-                to={`/trips/${trip._id}`}>
-                {trip.description}
-              </Link>
-            </Typography>
-            <Typography variant="subtitle2" gutterBottom>
-              <RatingBar data={trip.rating} />
-            </Typography>
-          </Popup>
-        </Marker>
-      ))}
-    </MarkerClusterGroup>
-  )
+const MarkerList = ({markers}) => {
+  const map = useMap();
+
+  useEffect(() => {
+    const cluster = L.markerClusterGroup();
+
+    Object.values(markers).forEach((trip) => {
+      const marker = L.marker(
+        [trip.geometry.coordinates[1], trip.geometry.coordinates[0]],
+        { icon: luggageIcon }
+      );
+      marker.bindPopup(
+        `<strong><a href="/trips/${encodeURIComponent(trip._id)}">${escapeHtml(trip.description)}</a></strong>` +
+        `<p>Rating: ${escapeHtml(trip.rating)}/5</p>`
+      );
+      cluster.addLayer(marker);
+    });
+
+    map.addLayer(cluster);
+    return () => {
+      map.removeLayer(cluster);
+    };
+  }, [map, markers]);
+
+  return null;
 }
 
 export default MarkerList;
